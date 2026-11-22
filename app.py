@@ -267,7 +267,7 @@ Das geschieht für $s > s^* = b\,n/k$, und nur, wenn der größtmögliche Fehlbe
 Acemoglu, Ozdaglar, Tahbaz-Salehi: *Systemic Risk and Stability in Financial Networks.* American Economic Review 105(2), 2015, S. 564–608.
 Elliott, Golub, Jackson: *Financial Networks and Contagion.* American Economic Review 104(10), 2014, S. 3115–3153.
 Rogers, Veraart: *Failure and Rescue in an Interbank Network.* Management Science 59(4), 2013, S. 882–898.
-Glasserman, Young: *How likely is contagion in financial networks?* Journal of Banking & Finance 50, 2014, S. 383–399.
+Glasserman, Young: *How likely is contagion in financial networks?* Journal of Banking & Finance 50, 2015, S. 383–399.
         """
     )
 
