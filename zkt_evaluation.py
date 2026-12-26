@@ -67,13 +67,16 @@ def _pct(v: float) -> str:
     return _num(v, 1)
 
 
-def verdict_shock(n_failed: int, n_hit: int, n: int, alpha: float | None = None) -> tuple[str, str]:
+def verdict_shock(n_failed: int, n_hit: int, n: int, alpha: float | None = None, n_other: int = 0) -> tuple[str, str]:
     """Kernfrage: Bleibt der Ausfall bei den geschockten Firmen, oder läuft er durch das Netz?"""
     tail = "" if alpha is None else f" (Insolvenzkosten: eine ausfallende Firma zahlt {_pct(100 * alpha)} % ihrer Mittel)"
     if n_failed == 0:
         return "success", f"Kein Ausfall: Die {n_hit} geschockten Firmen fangen den Schock mit ihren Mitteln ab{tail}."
-    if n_failed <= n_hit:
-        return "info", f"Es fallen {n_failed} von {n} Firmen aus, höchstens die geschockten: Das Netz gibt den Ausfall nicht weiter{tail}."
+    if n_failed <= n_hit and n_other == 0:
+        return "info", f"Es fallen {n_failed} von {n} Firmen aus, alle davon geschockt: Das Netz gibt den Ausfall nicht weiter{tail}."
+    if n_failed <= n_hit:   # geschockte Firmen mit Forderungsüberschuss zahlen voll, andere fallen nach
+        return "info", (f"Es fallen {n_failed} von {n} Firmen aus, davon {n_other} nicht geschockt: Der Ausfall läuft durch das Netz, "
+                        f"obwohl ein Teil der {n_hit} geschockten Firmen voll zahlt{tail}.")
     ratio = n_failed / max(n_hit, 1)
     kind = "warning" if n_failed == n else "info"
     return kind, (f"Es fallen **{n_failed}** von {n} Firmen aus ({_pct(100 * n_failed / n)} %), bei {n_hit} geschockten: Der Ausfall läuft durch das Netz "
@@ -84,7 +87,7 @@ def verdict_threshold(b: float, n: int, k: int, s_star: float | None, below: flo
     """Schwelle des vollständigen Netzes s* = b n / k und ihre Gegenprobe: Ausfallanteil knapp darunter und knapp darüber (in %)."""
     if s_star is None:
         return "success", (f"Bei k = {k} ≤ b (n − 1) = {_num(b * (n - 1))} gibt es im vollständigen Netz **keine Kaskade**: Selbst bei beliebig großem Schock fallen nur die {k} geschockten Firmen aus.")
-    return "warning", (f"Schwelle des vollständigen Netzes: s* = b·n/k = {_num(s_star, 3)}. Knapp darunter fallen {_pct(below)} % der Firmen aus (nur die {k} geschockten), "
+    return "warning", (f"Schwelle des vollständigen Netzes: s* = b·n/k = {_num(s_star, 3)}. Knapp darunter fallen {_pct(below)} % der Firmen aus (höchstens die {k} geschockten), "
                        f"knapp darüber {_pct(above)} %.")
 
 
@@ -182,11 +185,11 @@ def verdict_sweep_forms(forms: dict, n: int, k: int) -> tuple[str, str]:
     """Netzform gegen Schockstärke: Sprung des vollständigen Netzes, Höchstwerte der anderen Formen."""
     comp, ring, rand, core = forms["vollstaendig"], forms["ring"], forms["zufall"], forms["kernrand"]
     top = lambda rows: max(r["mean"] for r in rows)
-    jump = first_above(comp)
+    jump = first_above(comp, 100.0 * k / n + 1e-9)   # erst wenn mehr als die k geschockten ausfallen
     if jump is None:
         head = f"Im vollständigen Netz fallen bei jeder Schockstärke höchstens {_pct(top(comp))} % der Firmen aus (die {k} geschockten): Es gibt keine Kaskade."
     else:
         before = [r for r in comp if r["s"] < jump][-1]
-        head = (f"Im vollständigen Netz bleibt der Ausfall bis s = {_num(before['s'], 1)} bei {_pct(before['mean'])} % (die {k} geschockten Firmen), ab s = {_num(jump, 1)} fallen "
+        head = (f"Im vollständigen Netz fallen bis s = {_num(before['s'], 1)} höchstens die {k} geschockten Firmen aus ({_pct(before['mean'])} %), ab s = {_num(jump, 1)} fallen "
                 f"**{_pct(comp[-1]['mean'])} %** aus.")
-    return "info", head + f" Der Ring verliert höchstens {_pct(top(ring))} %, das Zufallsnetz {_pct(top(rand))} %, das Kern–Rand-Netz {_pct(top(core))} %."
+    return "info", head + f" Im Mittel verliert der Ring höchstens {_pct(top(ring))} %, das Zufallsnetz {_pct(top(rand))} %, das Kern–Rand-Netz {_pct(top(core))} %."

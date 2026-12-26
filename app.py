@@ -72,8 +72,8 @@ with st.container(key="kopf"):
 st.markdown(
     """
 Firmen schulden einander **Zahlungsziele**. Verliert eine Firma externe Mittel, kann sie ihre Schulden nicht voll zahlen, ihre Gläubiger bekommen weniger und fallen vielleicht selbst aus. Die **Verrechnung** (Eisenberg und Noe)
-legt fest, wer wie viel zahlt: Jede Firma zahlt, was sie hat, höchstens ihre Schuld. Die Demo zeigt, **wie weit ein Ausfall läuft**, je nach Form des Netzes, und warum das **dichteste Netz** nur bis zu einer **Schwelle**
-sicherer als Ring und Zufallsnetz ist: Darunter fallen nur die geschockten Firmen aus, darüber alle. Mit Insolvenzkosten kippt sogar der Ring. Stück 6 der Reihe **Spiele auf Netzen**; die Netze sind synthetisch, es gibt keine Daten echter Firmen.
+legt fest, wer wie viel zahlt: Jede Firma zahlt, was sie hat, höchstens ihre Schuld. Die Demo zeigt, **wie weit ein Ausfall läuft**, je nach Form des Netzes, und wo das **dichteste Netz** kippt: Werden mehr als $b\\,(n-1)$
+Firmen geschockt, gibt es eine **Schwelle**; darunter fallen höchstens die geschockten Firmen aus, darüber alle. Mit Insolvenzkosten ($\\alpha = 0{,}8$, Puffer $0{,}1$) kippt schon bei kleinen Schocks der Ring. Stück 6 der Reihe **Spiele auf Netzen**; die Netze sind synthetisch, es gibt keine Daten echter Firmen.
 
 Weiter unten: vier Abschnitte **🔬 Experiment**, **🚧 Wo die Annahmen enden** und der Expander **📐 Mathematische Formulierung**.
 """
@@ -85,7 +85,7 @@ with st.expander("💬 In einfachen Worten"):
         """
 Betriebe schulden einander Geld mit Zahlungsziel: Ein Verlader schuldet dem Spediteur, der Spediteur dem Subunternehmer. Verliert ein Betrieb Geld von außen, zahlt er seine Schulden nur zum Teil, und seine Gläubiger bekommen weniger, als sie eingeplant haben. Die **Verrechnung** legt fest, wer wie viel zahlt: Jeder Betrieb zahlt, was er hat, höchstens seine Schuld.
 
-Die Demo zeigt, **wie weit ein Ausfall läuft**. Das hängt von der Form des Netzes ab und vom **Puffer**, also dem Geld, das ein Betrieb über seine Schuld hinaus hat. Im Netz, in dem jeder jedem schuldet, fallen unterhalb einer **Schwelle** nur die direkt getroffenen Betriebe aus, darüber alle. Mit Kosten für einen Ausfall kippt sogar die einfache Kette. Alle Netze sind erzeugt, es gibt keine Daten echter Betriebe.
+Die Demo zeigt, **wie weit ein Ausfall läuft**. Das hängt von der Form des Netzes ab und vom **Puffer**, also dem Geld, das ein Betrieb über seine Schuld hinaus hat. Im Netz, in dem jeder jedem schuldet, gibt es eine **Schwelle**, wenn genug Betriebe zugleich getroffen sind (mehr als der Puffer mal die Zahl der Betriebe minus eins, bei 40 Betrieben und 10 % Puffer also mindestens vier): Bis zu dieser Verlusthöhe fallen höchstens die direkt getroffenen Betriebe aus, darüber alle. Sind weniger getroffen, läuft der Ausfall in diesem Netz nicht weiter. Mit Kosten für einen Ausfall kippt sogar die Kette im Kreis: Bei 10 % Puffer und 20 % Kosten genügt es, dass ein einziger Betrieb ein Fünftel seiner Schuldsumme verliert, und alle fallen aus. Alle Netze sind erzeugt, es gibt keine Daten echter Betriebe.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/zahlungsketten-erklaert.html)
         """
@@ -97,7 +97,7 @@ with st.expander("So funktioniert die Verrechnung", expanded=True):
         """
 1. **Die Schulden.** Firma $i$ schuldet Firma $j$ den Betrag $W_{ij}$; jede Firma schuldet insgesamt 1. Jede Firma hat externe Mittel $e_i$, mit einem **Puffer** $b$ über dem, was sie braucht, um ihre Schuld zu decken.
 2. **Der Schock.** $k$ Firmen verlieren je $s$ ihrer externen Mittel; sie können dann nicht mehr voll zahlen.
-3. **Die Verrechnung.** Jede Firma zahlt $p_i = \\min(L_i, \\max(e_i + \\sum_j \\Pi_{ji} p_j, 0))$: ihre Mittel plus das, was sie von ihren Schuldnern bekommt, höchstens ihre Schuld $L_i$. Der **größte Fixpunkt** (Iteration von $p = L$ aus) ist der Verrechnungsvektor; ohne Insolvenzkosten ist er in den meisten Konstellationen eindeutig.
+3. **Die Verrechnung.** Jede Firma zahlt $p_i = \\min(L_i, \\max(e_i + \\sum_j \\Pi_{ji} p_j, 0))$: ihre Mittel plus das, was sie von ihren Schuldnern bekommt, höchstens ihre Schuld $L_i$. Der **größte Fixpunkt** (Iteration von $p = L$ aus) ist der Verrechnungsvektor; wann er der einzige ist, steht unten in der mathematischen Formulierung.
 4. **Die Ausbreitung.** Eine Firma fällt aus, wenn $p_i < L_i$. Eine Firma fängt höchstens ihren Puffer plus ihre überschüssigen Forderungen auf und reicht den Rest weiter.
         """
     )
@@ -120,7 +120,7 @@ with st.sidebar:
     s = st.slider("Schock s je Firma", *bounds("s_slider"), key="s_slider", step=C.S_STEP, help="Wie viel jede geschockte Firma verliert (ihre Schuld ist 1).")
     st.markdown("**Insolvenzkosten**")
     alpha = st.slider("Auszahlung α einer ausfallenden Firma", *bounds("alpha_slider"), key="alpha_slider", step=C.ALPHA_STEP,
-                      help="1 = keine Kosten. Darunter zahlt eine ausfallende Firma nur diesen Anteil ihrer Mittel (vereinfachte Fassung nach Rogers und Veraart).")
+                      help="1 = keine Kosten. Darunter zahlt eine ausfallende Firma nur diesen Anteil ihrer Mittel (Modell von Rogers und Veraart mit α = β).")
     st.button("🎲 Neues Netz und neue Firmen", width="stretch", on_click=randomize_seed)
 
 sync_query_params({"kind_radio": kind, "n_slider": int(n), "b_slider": round(float(b), 2), "k_slider": int(k), "s_slider": round(float(s), 2),
@@ -143,8 +143,11 @@ st.caption("Rot: fällt aus (zahlt weniger als die Schuld), grün: zahlt voll, o
 if a.residual > 1e-9:
     st.error("Die Verrechnung erfüllt die Fixpunktgleichung nicht.")
 if a.gap >= 1e-9:
-    st.info(f"**Mehrere Verrechnungsvektoren:** Gezeigt wird der größte (Iteration von p = L aus); der kleinste liegt um {a.gap:.1e} tiefer. "
-            "Das tritt auf, wenn eine geschlossene Gruppe von Firmen keine externen Mittel mehr hat, zum Beispiel alle Firmen eines Rings, geschockt mit s = b.")
+    why = ("Das kann auftreten, wenn die externen Mittel einer geschlossenen Gruppe (nach den Verlusten) zusammen null ergeben, zum Beispiel bei allen Firmen eines Rings, "
+           "geschockt mit s = b, oder im vollständigen Netz genau bei s = s*.") if a.alpha is None else (
+        "Mit Insolvenzkosten (α < 1) können sich Ausfälle selbst tragen: Weil ausfallende Firmen weniger zahlen, fehlt anderen Geld, und auch sie fallen aus. "
+        "Dann gibt es neben der gezeigten Lösung eine mit niedrigeren Zahlungen, die ebenfalls alle Verrechnungsregeln erfüllt.")
+    st.info(f"**Mehrere Verrechnungsvektoren:** Gezeigt wird der größte (Iteration von p = L aus); der kleinste liegt um {a.gap:.1e} tiefer. " + why)
 if a.steps >= C.MAX_ITER:
     st.warning(f"Die Iteration hat den Höchstwert von {C.MAX_ITER:,} Schritten erreicht und nur eine Näherung geliefert (Abweichung {a.residual:.1e}). "
                "Das passiert dicht an einer Schwelle des Netzes; der Wert ist dort nicht auf die letzte Stelle genau.".replace(",", "."))
@@ -155,7 +158,11 @@ with st.expander("Zahlung je Firma"):
 # --- Kernfrage -----------------------------------------------------------------------------------------------------------------------------
 
 st.markdown("## ❓ Kernfrage: Bleibt der Ausfall bei den geschockten Firmen, oder läuft er durch das Netz?")
-kind_v, text_v = verdict_shock(a.n_failed, len(a.hit), settings.n, a.alpha)
+n_other = int(a.failed.sum() - a.failed[a.hit].sum())   # ausgefallen, aber nicht geschockt
+try:
+    kind_v, text_v = verdict_shock(a.n_failed, len(a.hit), settings.n, a.alpha, n_other=n_other)
+except TypeError:   # älterer Stand von zkt_evaluation bis zum Neustart der App
+    kind_v, text_v = verdict_shock(a.n_failed, len(a.hit), settings.n, a.alpha)
 getattr(st, kind_v)(text_v)
 
 st.markdown("---")
@@ -216,11 +223,11 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
 | **Eine Verrechnungsrunde, keine Zeit** | Zahlungsziele laufen zu verschiedenen Terminen; die Demo rechnet den Endzustand, nicht den Ablauf. | – |
-| **Alle Schulden gleichrangig, alle Firmen gleich groß** (Schuld 1) | Bei verschieden großen Firmen verschiebt sich die Schwelle; die Formeln gelten nur für diese Netze. | – |
+| **Alle Schulden gleichrangig, alle Firmen gleich groß** (Schuld 1) | Die Formeln für Schwelle und Kettenlänge sind nur für diese Netze hergeleitet. | – |
 | **Keine Notverkäufe, keine Marktpreise** | Wer Vermögen verkaufen muss, drückt den Preis und schadet anderen: ein weiterer Kanal, der hier fehlt. | – |
-| **Insolvenzkosten vereinfacht** (α · Mittel) | Das ist keine Nachbildung des Modells von Rogers und Veraart; Zahl und Lage der Verrechnungsvektoren hängen vom Modell ab. | – |
-| **Synthetische Netze, feste Parameter** | Echte Zahlungsnetze sind weder Ring noch vollständig; die Aussage „dicht ist bis zur Schwelle am sichersten“ gilt hier gegenüber Ring und Zufallsnetz, nicht gegenüber Kern–Rand. | – |
-| **Festes Netz** | Wer sich neu verbindet, ändert das Spiel: Das Netz entsteht hier nicht. | Stück 5 (Netzbildung unter Ausfallrisiko) |
+| **Ein Abschlag für externe Mittel und Forderungen** (α = β) | Das Modell von Rogers und Veraart erlaubt zwei verschiedene Abschläge. In anderen Modellfassungen kann der kleinste Verrechnungsvektor anders ausfallen (Kabanov und Sidorenko 2022). | – |
+| **Synthetische Netze, feste Parameter** | Echte Zahlungsnetze sind weder Ring noch vollständig; die Aussage „dicht ist unterhalb der Schwelle am sichersten“ gilt hier gegenüber dem Ring, nicht allgemein: Bei n = 40, b = 0,1, k = 4 verliert das Zufallsnetz für s = 0,2 bis 0,4 weniger als das vollständige Netz, Kern–Rand ab s = 0,2. | – |
+| **Festes Netz** | Wer sich neu verbindet, ändert das Spiel: Das Netz entsteht hier nicht. | [Stück 5: Netzbildung](https://github.com/sebastian-hanisch/netzbildung-demo) |
 """
 )
 
@@ -242,7 +249,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $k,\ s$ | Zahl der geschockten Firmen und Schock je Firma |
 | $p_i$ | Zahlung der Firma $i$ (Verrechnungsvektor); ausgefallen, wenn $p_i < L_i$ |
 | $\alpha$ | Anteil ihrer Mittel, den eine ausfallende Firma noch zahlt |
-| $s^*$ | Schwelle des vollständigen Netzes, $s^* = b\,n/k$ |
+| $s^*$ | Schwelle des vollständigen Netzes, $s^* = b\,n/k$, wenn $k > b\,(n-1)$ |
 
 [Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/zahlungsketten-erklaert.html#fachleute)
         """
@@ -252,7 +259,7 @@ with st.expander("📐 Mathematische Formulierung"):
         r"""
 **Schulden und Verrechnung.** $W_{ij} \ge 0$ ist die Schuld von $i$ an $j$, $L_i = \sum_j W_{ij}$, $\Pi_{ij} = W_{ij}/L_i$. Externe Mittel $e_i$. Ein **Verrechnungsvektor** $p \in [0, L]$ erfüllt
 $p_i = \min\bigl(L_i,\ \max(e_i + \sum_j \Pi_{ji} p_j,\ 0)\bigr)$. Die Abbildung ist monoton; der größte Fixpunkt ergibt sich durch Iteration von $p = L$ aus. Für $e \ge 0$ löst der größte Fixpunkt das LP
-$\max \sum_i p_i$ unter $p \le L$, $p \le e + \Pi^\top p$ (Eisenberg und Noe 2001); in den geprüften Netzen ist er auch bei negativen $e$ (große Schocks) eindeutig (Messbefund an Stichproben, durch kleinsten Fixpunkt geprüft); mit externen Mitteln 0 für eine geschlossene Gruppe (z. B. alle Firmen eines Rings geschockt mit $s = b$) gibt es mehrere Fixpunkte.
+$\max \sum_i p_i$ unter $p \le L$, $p \le e + \Pi^\top p$ (eigenes Argument: jeder zulässige Punkt liegt in jeder Komponente höchstens beim größten Fixpunkt). Eindeutig ist der Vektor für $e \ge 0$, wenn jede Firma etwas schuldet und jede am Ende einer Schuldenkette steht, die bei einer Firma mit $e > 0$ beginnt (Sargent und Stachurski, Lemma 5.2.2). In den geprüften Netzen war er auch bei negativen $e$ (große Schocks) eindeutig (Stichproben, gegen den kleinsten Fixpunkt geprüft). Ergeben die externen Mittel einer geschlossenen Gruppe zusammen 0, kann es mehrere Fixpunkte geben (alle Firmen eines Rings geschockt mit $s = b$; das vollständige Netz genau bei $s = s^*$).
 
 **Aufbau der Demo.** Jede Firma schuldet insgesamt 1; $e_i = \max(1 - \text{Forderungen}_i,\ 0) + b$ (ohne Schock fällt niemand aus). Geschockte Firmen: $e_i \leftarrow e_i - s$.
 
@@ -261,13 +268,12 @@ $\max \sum_i p_i$ unter $p \le L$, $p \le e + \Pi^\top p$ (Eisenberg und Noe 200
 **Vollständiges Netz, $k$ Schocks.** Der Fehlbetrag einer geschockten Firma ist $(s-b)(n-1)/(n-k)$ (solange er unter 1 liegt). Die übrigen Firmen verlieren daraus je $k \cdot \text{Fehlbetrag}/(n-1)$; übersteigt das ihren Puffer $b$, fallen alle aus.
 Das geschieht für $s > s^* = b\,n/k$, und nur, wenn der größtmögliche Fehlbetrag 1 dafür reicht: $k > b\,(n-1)$. Darunter fallen nur die $k$ geschockten Firmen aus. (Eigene Herleitung, in der Demo gegen die Verrechnung geprüft.)
 
-**Insolvenzkosten (vereinfacht).** Eine Firma, die nicht voll zahlen kann, zahlt nur $\alpha \cdot \max(e_i + \sum_j \Pi_{ji} p_j, 0)$. Die Abbildung bleibt monoton; der größte Fixpunkt ist der Verrechnungsvektor, kleinere Fixpunkte können existieren.
+**Insolvenzkosten** (Modell von Rogers und Veraart mit $\alpha = \beta$, zitiert nach Kabanov und Sidorenko). Eine Firma, die nicht voll zahlen kann, zahlt nur $\alpha \cdot \max(e_i + \sum_j \Pi_{ji} p_j, 0)$ (negative Mittel werden bei 0 abgeschnitten). Die Abbildung bleibt monoton; der größte Fixpunkt ist der Verrechnungsvektor, kleinere Fixpunkte können existieren.
 
-**Literatur** (nur Titel, Abstract und Sekundärquellen geprüft, keine Volltexte). Eisenberg, Noe: *Systemic Risk in Financial Systems.* Management Science 47(2), 2001, S. 236–249.
-Acemoglu, Ozdaglar, Tahbaz-Salehi: *Systemic Risk and Stability in Financial Networks.* American Economic Review 105(2), 2015, S. 564–608.
-Elliott, Golub, Jackson: *Financial Networks and Contagion.* American Economic Review 104(10), 2014, S. 3115–3153.
-Rogers, Veraart: *Failure and Rescue in an Interbank Network.* Management Science 59(4), 2013, S. 882–898.
-Glasserman, Young: *How likely is contagion in financial networks?* Journal of Banking & Finance 50, 2015, S. 383–399.
+**Literatur.** Gelesen: Acemoglu, Ozdaglar, Tahbaz-Salehi, *Systemic Risk and Stability in Financial Networks* (Konferenzfassung vom Dezember 2013, Sätze 3, 5 und 8; erschienen in American Economic Review 105(2), 2015, S. 564–608).
+Sargent, Stachurski, *Economic Networks* ([arXiv 2203.11972](https://arxiv.org/abs/2203.11972)), Abschnitt 5.2.2.
+Kabanov, Sidorenko, *An Axiomatic Viewpoint on the Rogers–Veraart and Suzuki–Elsinger Models of Systemic Risk* ([arXiv 2212.13188](https://arxiv.org/abs/2212.13188)).
+Zitiert nach diesen Quellen, nicht im Original gelesen: Eisenberg, Noe, *Systemic Risk in Financial Systems*, Management Science 47(2), 2001, S. 236–249; Rogers, Veraart, *Failure and Rescue in an Interbank Network*, Management Science 59(4), 2013, S. 882–898.
         """
     )
 

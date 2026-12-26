@@ -44,5 +44,5 @@ PRESET_HELP = {
     "Über der Schwelle": "Dasselbe Netz, Schock 1,2: über der Schwelle s* = b·n/k = 1,0 fallen alle Firmen aus.",
     "Ring: die Kette läuft": "Eine Firma im Ring verliert 1,1: Jede Firma fängt einen Puffer von 0,1 auf, die Kette ist zehn Firmen lang.",
     "Kern–Rand: wenige Ausfälle": "Wenige Kernfirmen halten viele Forderungen: Auch ein großer Schock lässt nur einen kleinen Teil ausfallen.",
-    "Insolvenzkosten im Ring": "Eine ausfallende Firma zahlt nur 80 % ihrer Mittel: Schon ein kleiner Schock lässt im Ring alle Firmen ausfallen.",
+    "Insolvenzkosten im Ring": "Eine ausfallende Firma zahlt nur 80 % ihrer Mittel: Ein Schock von 0,2 lässt hier im Ring alle 40 Firmen ausfallen.",
 }

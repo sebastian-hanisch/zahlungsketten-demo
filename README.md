@@ -2,21 +2,21 @@
 
 **[→ Demo live ausprobieren](https://sebastianhanisch-zahlungsketten-demo.streamlit.app/)**
 
-Stück 6 der Reihe **Spiele auf Netzen** in der „Konzepte“-Reihe für die Website „Sebastian Hanisch – Operations Research und Machine Learning“ (Vorgänger: [netzwerkspiel-demo](https://github.com/sebastian-hanisch/netzwerkspiel-demo) und [oeffentliche-gueter-netz-demo](https://github.com/sebastian-hanisch/oeffentliche-gueter-netz-demo); geplante Folge: Netzbildung unter Ausfallrisiko). Anders als die Fall-Demos zeigt sie **ein** Verfahren an einem wachsenden Beispiel: die **Verrechnung von Zahlungsketten** nach Eisenberg und Noe. Vehikel: ein synthetisches Netz von Firmen (Zulieferer, Spediteure, Frachtbörse), die einander Zahlungsziele schulden; einige verlieren externe Mittel. Keine Banken, keine Namen, keine Daten echter Firmen.
+Stück 6 der Reihe **Spiele auf Netzen** in der „Konzepte“-Reihe für die Website „Sebastian Hanisch – Operations Research und Machine Learning“ (Vorgänger: [netzwerkspiel-demo](https://github.com/sebastian-hanisch/netzwerkspiel-demo) und [oeffentliche-gueter-netz-demo](https://github.com/sebastian-hanisch/oeffentliche-gueter-netz-demo); Folge: [netzbildung-demo](https://github.com/sebastian-hanisch/netzbildung-demo), Stück 5, Netzbildung). Anders als die Fall-Demos zeigt sie **ein** Verfahren an einem wachsenden Beispiel: die **Verrechnung von Zahlungsketten** nach Eisenberg und Noe. Vehikel: ein synthetisches Netz von Firmen (Zulieferer, Spediteure, Frachtbörse), die einander Zahlungsziele schulden; einige verlieren externe Mittel. Keine Banken, keine Namen, keine Daten echter Firmen.
 
 ## Warum dieses Problem
 
-Wer seine Rechnung nicht zahlt, schwächt seine Gläubiger. Ob daraus eine Kette wird, hängt von der Form des Netzes und vom Puffer ab, und die Antwort ist nicht „dichter ist sicherer“: Das **dichteste Netz** (jeder schuldet jedem) fängt kleine Schocks vollständig ab und kippt an einer **Schwelle**, an der **alle** Firmen ausfallen. Die Demo zeigt diese Schwelle in geschlossener Form, vergleicht vier Netzformen und fragt, was Insolvenzkosten ändern.
+Wer seine Rechnung nicht zahlt, schwächt seine Gläubiger. Ob daraus eine Kette wird, hängt von der Form des Netzes und vom Puffer ab, und die Antwort ist nicht „dichter ist sicherer“: Das **dichteste Netz** (jeder schuldet jedem) gibt Schocks unterhalb einer **Schwelle** nicht weiter; werden mehr als $b\,(n-1)$ Firmen geschockt, fallen oberhalb der Schwelle **alle** Firmen aus. Die Demo zeigt diese Schwelle in geschlossener Form, vergleicht vier Netzformen und fragt, was Insolvenzkosten ändern.
 
 ## Befunde und Korrekturen gegenüber dem Plan
 
 - **Die erste Formel für die Schwelle des vollständigen Netzes war falsch.** Der Plan nannte $b + b(n-1)/k$ und übersah, dass auch die anderen geschockten Firmen weniger zahlen. Richtig ist **$s^* = b\,n/k$**, und es gibt eine Kaskade nur, wenn $k > b\,(n-1)$ (Tabelle 3, geprüft in 200 von 200 Fällen).
 - **Die Messgröße „Fehlbetrag / Schock“ ist verworfen.** Sie zählt dieselbe Schuld auf jeder Stufe der Kette erneut und ist kein Verlustmaß. Gemessen wird der **Anteil ausgefallener Firmen**.
-- **„Dicht ist unterhalb der Schwelle am sichersten“ gilt gegenüber Ring und Zufallsnetz, nicht gegenüber Kern–Rand.** Das Kern–Rand-Netz verliert bei vier Schocks 8,7 % und damit weniger als das vollständige Netz (10,0 %), selbst oberhalb von dessen Schwelle (Tabelle 1); bei größerem Puffer kann auch das Zufallsnetz besser abschneiden. Die Kernfirmen halten Forderungen von mehreren Einheiten bei Schuld 1: Ein Schock auf sie wird durch Zahlungseingänge aufgefangen, nur geschockte Randfirmen fallen aus.
+- **„Dicht ist unterhalb der Schwelle am sichersten“ gilt gegenüber dem Ring, nicht allgemein.** Bei n = 40, b = 0,1, k = 4 verliert das Zufallsnetz bei s = 0,2 bis 0,4 im Mittel 6,0 bis 7,7 % und damit weniger als das vollständige Netz (10,0 %), ab s = 0,5 mehr. Das Kern–Rand-Netz verliert bei vier Schocks 8,7 % und damit weniger als das vollständige Netz (10,0 %), selbst oberhalb von dessen Schwelle (Tabelle 1). Die Kernfirmen halten Forderungen von mehreren Einheiten bei Schuld 1: Bei k = 1 und 4 fällt in den 50 Läufen (s bis 2,5) keine Kernfirma und keine ungeschockte Firma aus, bei k = 5 in einem der 50 Läufe auch eine Kernfirma.
 
 ## Modell
 
-Firma $i$ schuldet Firma $j$ den Betrag $W_{ij}$, $L_i = \sum_j W_{ij}$ (jede Firma schuldet insgesamt 1), $\Pi_{ij} = W_{ij}/L_i$. Externe Mittel $e_i = \max(1 - \text{Forderungen}_i, 0) + b$ mit Puffer $b$: Ohne Schock fällt niemand aus. Schock: $k$ zufällige Firmen verlieren je $s$. **Verrechnungsvektor** $p_i = \min(L_i, \max(e_i + \sum_j \Pi_{ji} p_j, 0))$, der größte Fixpunkt (Iteration von $p = L$ aus); eine Firma fällt aus, wenn $p_i < L_i$. **Insolvenzkosten (vereinfacht):** eine ausfallende Firma zahlt nur $\alpha \cdot$ ihre Mittel. Netzformen: Ring, Zufall (3 Gläubiger), Kern–Rand (5 Kernfirmen, jede Randfirma schuldet zwei Kernfirmen je die Hälfte), vollständig. Formeln im 📐-Expander der App.
+Firma $i$ schuldet Firma $j$ den Betrag $W_{ij}$, $L_i = \sum_j W_{ij}$ (jede Firma schuldet insgesamt 1), $\Pi_{ij} = W_{ij}/L_i$. Externe Mittel $e_i = \max(1 - \text{Forderungen}_i, 0) + b$ mit Puffer $b$: Ohne Schock fällt niemand aus. Schock: $k$ zufällige Firmen verlieren je $s$. **Verrechnungsvektor** $p_i = \min(L_i, \max(e_i + \sum_j \Pi_{ji} p_j, 0))$, der größte Fixpunkt (Iteration von $p = L$ aus); eine Firma fällt aus, wenn $p_i < L_i$. **Insolvenzkosten** (Modell von Rogers und Veraart mit $\alpha = \beta$): eine ausfallende Firma zahlt nur $\alpha \cdot$ ihre Mittel. Netzformen: Ring, Zufall (3 Gläubiger), Kern–Rand (5 Kernfirmen, jede Randfirma schuldet zwei Kernfirmen je die Hälfte), vollständig. Formeln im 📐-Expander der App.
 
 ## Methodik
 
@@ -32,9 +32,9 @@ Alle Zahlen sind in `tests/test_claims.py` nachgerechnet; die Tabellen werden do
 
 **Standardeinstellung** (vollständiges Netz, n = 40, b = 0,1, k = 4, s = 0,9, Seed 35): Die Verrechnung konvergiert nach 13 Schritten, 4 von 40 Firmen fallen aus, nur die geschockten. Bei s = 1,2 fallen alle 40 aus.
 
-**Verrechnungsvektor.** In 60 von 60 kleinen Zufallsnetzen (3 bis 5 Firmen, auch mit negativen externen Mitteln) steht der Iterationswert in der Liste, die die **Aufzählung aller Zustandsmuster** liefert (zahlt nichts / einen Teil / voll, je Muster ein lineares System); bei 40 von 40 Netzen, in denen jede Firma etwas schuldet, ist dieser Vektor **der einzige**. Gegen das LP von Eisenberg und Noe (e ≥ 0) stimmt er in 60 von 60 Netzen auf 10⁻⁸ überein; größter und kleinster Fixpunkt sind in 80 von 80 Netzen gleich, auch mit negativen e. Das sind Stichproben mit festen Seeds, kein Beweis: Hat eine geschlossene Gruppe von Firmen externe Mittel von 0 (z. B. alle Firmen eines Rings oder vollständigen Netzes geschockt mit s = b), unterscheiden sich größter und kleinster Fixpunkt um 1,0.
+**Verrechnungsvektor.** In 60 von 60 kleinen Zufallsnetzen (3 bis 5 Firmen, auch mit negativen externen Mitteln) steht der Iterationswert in der Liste, die die **Aufzählung aller Zustandsmuster** liefert (zahlt nichts / einen Teil / voll, je Muster ein lineares System); bei 40 von 40 Netzen, in denen jede Firma etwas schuldet, ist dieser Vektor **der einzige**. Gegen das LP (max Σ p_i unter p ≤ L und p ≤ e + Πᵀp, e ≥ 0) stimmt er in 60 von 60 Netzen auf 10⁻⁸ überein; größter und kleinster Fixpunkt sind in 80 von 80 Netzen gleich, auch mit negativen e. Das sind Stichproben mit festen Seeds, kein Beweis: Hat eine geschlossene Gruppe von Firmen externe Mittel von 0 (z. B. alle Firmen eines Rings oder vollständigen Netzes geschockt mit s = b), unterscheiden sich größter und kleinster Fixpunkt um 1,0.
 
-**Tabelle 1: Netzform gegen Schockstärke.** Anteil ausgefallener Firmen in %, Mittel über 50 Läufe (Stichprobenwerte: beim Ring schwanken sie um etwa 1 bis 2 Punkte, die Reihenfolge der Netzformen bleibt).
+**Tabelle 1: Netzform gegen Schockstärke.** Anteil ausgefallener Firmen in %, Mittel über 50 Läufe (Stichprobenwerte: bei k = 4 liegen die Mittel der fünf Seeds je nach Schockstärke beim Ring bis zu 9,8 Punkte und beim Zufallsnetz bis zu 8,5 Punkte auseinander).
 
 | k | Netzform | s = 0,1 | 0,5 | 0,9 | 1,0 | 1,1 | 1,5 | 2,0 |
 |---|---|---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Alle Zahlen sind in `tests/test_claims.py` nachgerechnet; die Tabellen werden do
 | 4 | Kern–Rand | 0,0 % | 8,7 % | 8,7 % | 8,7 % | 8,7 % | 8,7 % | 8,7 % |
 | 4 | vollständig | 0,0 % | 10,0 % | 10,0 % | 10,0 % | 100,0 % | 100,0 % | 100,0 % |
 
-Das ist der Befund „robust und zerbrechlich“ (Acemoglu, Ozdaglar, Tahbaz-Salehi 2015): Im vollständigen Netz fallen bei einem Schock nie mehr als die geschockten Firmen aus (2,5 % = 1 von 40), bei vier Schocks bis s = 1,0 nur diese vier (10,0 %), ab s = 1,1 alle. Der Ring verliert bei vier zufällig gewählten Schocks im Mittel höchstens etwa 70 % (größter Mittelwert der Tabelle: 71,7 %), dafür schon bei kleinen Schocks viel; bei vier gleichmäßig verteilten Schocks (Firmen 0, 10, 20, 30) und s = 2,0 fallen alle 40 aus.
+Das ist der Befund „robust und zerbrechlich“, den Acemoglu, Ozdaglar und Tahbaz-Salehi (2015) in einem verwandten Modell mit vorrangigen Gläubigern beweisen: Im vollständigen Netz fallen bei einem Schock nie mehr als die geschockten Firmen aus (2,5 % = 1 von 40), bei vier Schocks bis s = 1,0 nur diese vier (10,0 %), ab s = 1,1 alle. Der Ring verliert bei vier zufällig gewählten Schocks im Mittel höchstens etwa 70 % (größter Mittelwert der Tabelle: 71,7 %), und schon bei s = 0,5 im Mittel 42,9 %; bei vier gleichmäßig verteilten Schocks (Firmen 0, 10, 20, 30) und s = 2,0 fallen alle 40 aus.
 
 **Tabelle 2: Ring, ein Schock.** Ausfälle nach der Formel ⌈min(s − b, 1)/b⌉ und nach der Verrechnung (n = 40, b = 0,1); jede Firma fängt den Puffer $b$ des Fehlbetrags auf und reicht den Rest weiter.
 
@@ -92,22 +92,22 @@ Im Ring macht schon ein Schock von 0,2 (das Doppelte des Puffers) mit Insolvenzk
 ## Ehrliche Grenzen
 
 - **Eine Verrechnungsrunde ohne Zeit:** Die Demo rechnet den Endzustand, nicht den Ablauf; gleich große Firmen (Schuld 1), alle Schulden gleichrangig, keine Notverkäufe und keine Marktpreise.
-- **Insolvenzkosten vereinfacht:** Das Modell „zahlt $\alpha \cdot$ Mittel“ ist keine Nachbildung von Rogers und Veraart; Zahl und Lage der Verrechnungsvektoren hängen vom Modell ab.
-- **Hinweise in der App:** Gibt es mehrere Verrechnungsvektoren (Lücke zwischen größtem und kleinstem Fixpunkt mindestens 1e-9, etwa wenn eine geschlossene Gruppe ohne externe Mittel zurückbleibt: Ring, alle Firmen geschockt mit s = b), zeigt die App einen Hinweis und den größten. Erreicht die Iteration den Höchstwert von 200.000 Schritten, zeigt sie eine Warnung: dicht an einer Schwelle ist der Wert dann eine Näherung.
-- **Eindeutigkeit bei negativen externen Mitteln** ist ein Messbefund an Stichproben (Aufzählung, größter gegen kleinster Fixpunkt) und kein bewiesener Satz; sie gilt nicht allgemein (Gegenbeispiel: geschlossene Gruppe mit externen Mitteln 0, siehe oben). Die Sekundärquelle (Stachurski) nennt Eindeutigkeit bei positiven Schulden; ihre Voraussetzungen sind hier nicht geprüft.
+- **Ein Abschlag für externe Mittel und Forderungen:** Das Modell „zahlt $\alpha \cdot$ Mittel“ ist der Sonderfall $\alpha = \beta$ von Rogers und Veraart (negative externe Mittel werden bei 0 abgeschnitten). Der größte Verrechnungsvektor stimmt mit dem der axiomatischen Fassung von Ararat und Meimanjanov überein, der kleinste kann abweichen (Kabanov und Sidorenko 2022).
+- **Hinweise in der App:** Gibt es mehrere Verrechnungsvektoren (Lücke zwischen größtem und kleinstem Fixpunkt mindestens 1e-9, etwa wenn die externen Mittel einer geschlossenen Gruppe zusammen 0 ergeben: Ring mit allen Firmen geschockt mit s = b, oder das vollständige Netz genau bei s = s*; mit Insolvenzkosten auch ohne eine solche Gruppe, weil sich ein Ausfall selbst tragen kann), zeigt die App einen Hinweis und den größten. Erreicht die Iteration den Höchstwert von 200.000 Schritten, zeigt sie eine Warnung: dicht an einer Schwelle ist der Wert dann eine Näherung.
+- **Eindeutigkeit bei negativen externen Mitteln** ist ein Messbefund an Stichproben (Aufzählung, größter gegen kleinster Fixpunkt) und kein bewiesener Satz; sie gilt nicht allgemein (Gegenbeispiel: geschlossene Gruppe mit externen Mitteln 0, siehe oben). Bewiesen ist sie für e ≥ 0, wenn jede Firma etwas schuldet und jede am Ende einer Schuldenkette steht, die bei einer Firma mit e > 0 beginnt (Sargent und Stachurski, *Economic Networks*, Lemma 5.2.2).
 - **Nur n = 40 für die Sweeps** (Tabellen 1 und 4) und die genannten Netzformen; die Formeln der Tabellen 2 und 3 gelten für beliebiges n (geprüft für n = 10 bis 40).
-- **Synthetische Netze:** Die Quoten gelten für diese Netzformen und Parameter, nicht für echte Zahlungsnetze; „dicht ist bis zur Schwelle sicher“ gilt gegenüber Ring und Zufallsnetz, nicht gegenüber Kern–Rand (siehe oben).
-- **Literatur:** Alle Angaben beruhen auf Titel, Abstract und Sekundärquellen, nicht auf Volltexten.
+- **Synthetische Netze:** Die Quoten gelten für diese Netzformen und Parameter, nicht für echte Zahlungsnetze; „dicht ist unterhalb der Schwelle am sichersten“ gilt gegenüber dem Ring, nicht allgemein (siehe oben).
+- **Literatur:** Gelesen sind Acemoglu, Ozdaglar, Tahbaz-Salehi (Konferenzfassung vom Dezember 2013, Sätze 3, 5 und 8), Sargent und Stachurski, *Economic Networks* ([arXiv 2203.11972](https://arxiv.org/abs/2203.11972), Abschnitt 5.2.2) und Kabanov und Sidorenko ([arXiv 2212.13188](https://arxiv.org/abs/2212.13188)). Eisenberg und Noe (Management Science 47(2), 2001) sowie Rogers und Veraart (Management Science 59(4), 2013) sind nur nach diesen Quellen zitiert.
 
 ## Verifikation
 
 - **Kern:** Verrechnung gegen Handrechnung (zwei Firmen; Ring mit 3 Firmen: p = (0; 0,1; 0,2); Kette mit einer Firma ohne Schulden), Prüfer, Insolvenzkosten (n = 2 von Hand).
-- **Orakel (anderer Rechenweg):** Aufzählung aller Zustandsmuster mit linearem System je Muster (kein Iterieren), das LP von Eisenberg und Noe (`scipy`), Iteration von beiden Seiten, Ring-Formel gegen die Verrechnung auf einem Raster und gegen ein zweites, schleifenbasiertes Argument, Schwellenformel des vollständigen Netzes gegen 200 Fälle, Fehlbetragsformel $(s-b)(n-1)/(n-k)$.
-- **Eigenschaftstests:** Zahlung zwischen 0 und Schuld, ohne Schock kein Ausfall, Zahlung steigt mit den externen Mitteln, Ausfälle steigen mit Schock und Zahl der Schocks und fallen mit dem Puffer, Umbenennen der Firmen, Skalierung aller Beträge, Insolvenzkosten senken nie die Zahlungen, ohne Kosten eindeutig (in den getesteten Netzen), Ring verliert in den getesteten Läufen nicht alle Firmen, das vollständige Netz schon.
+- **Orakel (anderer Rechenweg):** Aufzählung aller Zustandsmuster mit linearem System je Muster (kein Iterieren), die LP-Formulierung (`scipy`), Iteration von beiden Seiten, Ring-Formel gegen die Verrechnung auf einem Raster und gegen ein zweites, schleifenbasiertes Argument, Schwellenformel des vollständigen Netzes gegen 200 Fälle, Fehlbetragsformel $(s-b)(n-1)/(n-k)$.
+- **Eigenschaftstests:** Zahlung zwischen 0 und Schuld, ohne Schock kein Ausfall, Zahlung steigt mit den externen Mitteln, Ausfälle steigen mit Schock und Zahl der Schocks und fallen mit dem Puffer, Umbenennen der Firmen, Skalierung aller Beträge, Insolvenzkosten erhöhen nie eine Zahlung, ohne Kosten eindeutig (in den getesteten Netzen), Ring verliert in den getesteten Läufen nicht alle Firmen, das vollständige Netz schon.
 - **Randfälle:** n = 2, eine Firma ohne Gläubiger, k = n, s = 0, genau auf dem Puffer, Reglergrenzen inklusive, Worst-Case bei n = 40 und b = 0,05.
 - **Verdikte** als reine Funktionen an handgesetzten Werten; **Presets, Layout, AppTest-Rauchtest** (jeder Button, jeder Regler an Minimum und Maximum), **Footer**, **Laufzeit-Importe**.
 - **Behauptungen:** `tests/test_claims.py` rechnet jede Zahl dieser Datei nach.
-- **Umfang:** 96 Tests, rund 130 Sekunden (AppTest, Orakel mit scipy); `tools/readme_rows.py` ist kein Test, sondern erzeugt die Tabellen, die `test_claims.py` prüft.
+- **Umfang:** 104 Tests, rund 130 Sekunden (AppTest, Orakel mit scipy); `tools/readme_rows.py` ist kein Test, sondern erzeugt die Tabellen, die `test_claims.py` prüft.
 - **Nicht gelaufen:** Mutationstests (seit 2026-10-28 nicht mehr Teil des Ablaufs); die Aussagenprüfung durch unabhängige Prüfer steht noch aus.
 
 ## Dateistruktur
@@ -133,8 +133,8 @@ Im Ring macht schon ein Schock von 0,2 (das Doppelte des Puffers) mit Insolvenzk
 ## Bewusst nicht umgesetzt
 
 - **Notverkäufe und Marktpreise** (Fire Sales), **zeitliche Ansteckung** und Zahlungstermine; **verschieden große Firmen** und Rangfolgen der Gläubiger.
-- **Nachbau des Modells von Rogers und Veraart** mit mehrstufigen Insolvenzkosten und Rettungskonsortien.
-- **Netzbildung** (Stück 5), in dem die Firmen die Netzform selbst wählen; **PDF-Export** der Ergebnisse.
+- **Getrennte Abschläge α und β und Rettungskonsortien** aus dem Modell von Rogers und Veraart.
+- **Netzbildung** (Stück 5, [netzbildung-demo](https://github.com/sebastian-hanisch/netzbildung-demo)), in dem die Firmen die Netzform selbst wählen; **PDF-Export** der Ergebnisse.
 
 ## Lokal ausführen
 

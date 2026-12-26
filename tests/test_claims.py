@@ -143,6 +143,49 @@ def test_cost_claims_of_the_readme():
     assert "schon ein Schock von 0,2 (das Doppelte des Puffers) mit Insolvenzkosten alle Firmen zahlungsunfähig" in README
 
 
+def test_random_net_beats_the_complete_net_for_small_shocks():
+    free = ev.sweep_forms(40, 0.1, 4)
+    rand = {r["s"]: r["mean"] for r in free["zufall"]}
+    comp = {r["s"]: r["mean"] for r in free["vollstaendig"]}
+    ring = {r["s"]: r["mean"] for r in free["ring"]}
+    assert [round(rand[s], 1) for s in (0.2, 0.3, 0.4)] == [6.0, 6.3, 7.7] and all(rand[s] < comp[s] for s in (0.2, 0.3, 0.4))
+    assert all(rand[s] > comp[s] for s in (0.5, 0.6, 0.7, 0.8, 0.9, 1.0))
+    assert all(ring[s] >= comp[s] for s in comp if s <= 1.0)
+    assert "bei s = 0,2 bis 0,4 im Mittel 6,0 bis 7,7 %" in README and "ab s = 0,5 mehr" in README
+
+
+def test_seed_spread_claim_of_the_readme():
+    free = ev.sweep_forms(40, 0.1, 4)
+    spread = {kind: max(r["high"] - r["low"] for r in free[kind]) for kind in ("ring", "zufall")}
+    assert spread["ring"] == pytest.approx(9.75) and spread["zufall"] == pytest.approx(8.5)
+    assert "beim Ring bis zu 9,8 Punkte und beim Zufallsnetz bis zu 8,5 Punkte" in README
+
+
+def test_core_firm_claim_of_the_readme():
+    runs_with_core_default = {}
+    for k in (1, 4, 5):
+        core = unshocked = runs = 0
+        for seed in C.SWEEP_SEEDS:
+            for w, hit in ev._prepared("kernrand", 40, k, seed, C.SWEEP_RUNS):
+                runs += 1
+                failed_any = set()
+                for s in C.S_GRID:
+                    p, L, _ = A.clear(w, A.apply_shock(A.external_assets(w, 0.1), hit, s))
+                    failed_any |= set(np.flatnonzero(A.failed(p, L)))
+                core += any(i < C.CORE_SIZE for i in failed_any)
+                unshocked += bool(failed_any - set(hit))
+        assert runs == 50 and unshocked == 0, k
+        runs_with_core_default[k] = core
+    assert runs_with_core_default == {1: 0, 4: 0, 5: 1}
+    assert "bei k = 5 in einem der 50 Läufe auch eine Kernfirma" in README
+
+
+def test_multiple_vectors_at_the_threshold_and_single_shock_cost_ring():
+    assert ev.analyse(ev.Settings(s=1.0)).gap == pytest.approx(0.025, abs=1e-6)
+    assert ev.analyse(ev.Settings(kind="ring", k=1, s=0.2, alpha=0.8)).n_failed == 40
+    assert "genau bei s = s*" in README
+
+
 def test_hand_values_named_in_the_readme(ring3):
     e = A.apply_shock(A.external_assets(ring3, 0.1), [0], 0.5)
     assert A.clear(ring3, e)[0] == pytest.approx([0.0, 0.1, 0.2]) and "p = (0; 0,1; 0,2)" in README

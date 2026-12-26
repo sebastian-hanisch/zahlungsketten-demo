@@ -2,7 +2,7 @@
 
 Firma i schuldet Firma j den Betrag W[i, j]; L_i = Summe der Schulden von i; Pi = W / L (relative Schuld). Externe Mittel e_i. Verrechnungsvektor:
 p_i = min(L_i, max(e_i + sum_j Pi_ji p_j, 0)), der größte Fixpunkt (Iteration von p = L aus). Mit Insolvenzkosten zahlt eine ausfallende Firma nur den Anteil alpha
-ihrer Mittel (vereinfachte Fassung nach Rogers und Veraart).
+ihrer Mittel (Modell von Rogers und Veraart mit α = β).
 
 Jede Regel ist eine eigene Funktion mit expliziten Ein- und Ausgaben (DEMO-PLAYBOOK §1b); die Komposition steht in `zkt_evaluation.py`."""
 

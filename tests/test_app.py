@@ -66,7 +66,25 @@ def test_closed_group_without_means_shows_the_multiple_fixed_points_hint():
     assert at.metric[3].value == "mehrere"
 
 
+def test_multiple_fixed_points_hint_with_insolvency_costs_names_the_costs_not_the_closed_group():
+    """Vollständiges Netz mit α = 0,8: Die externen Mittel ergeben zusammen nicht null, die Mehrdeutigkeit kommt von den Kosten."""
+    at = _app_with(kind_radio="vollstaendig", n_slider=40, b_slider=0.1, k_slider=4, s_slider=0.2, alpha_slider=0.8)
+    hint = [i.value for i in at.info if "Mehrere Verrechnungsvektoren" in i.value]
+    assert hint and "Insolvenzkosten" in hint[0] and "zusammen null" not in hint[0]
+
+
 def test_default_net_shows_no_multiple_fixed_points_hint_and_no_iteration_warning():
     at = _fresh_app()
     assert not any("Mehrere Verrechnungsvektoren" in i.value for i in at.info)
     assert not any("Höchstwert" in w.value for w in at.warning)
+
+
+def test_shock_verdict_in_the_app_names_unshocked_defaults():
+    at = AppTest.from_file(APP_PATH)
+    at.query_params["kind"] = "zufall"
+    at.query_params["seed"] = "0"
+    at.query_params["s"] = "0.6"
+    at.run(timeout=TIMEOUT)
+    assert not at.exception
+    texts = [e.value for e in at.info]
+    assert any("davon 1 nicht geschockt" in t for t in texts) and not any("nicht weiter" in t for t in texts)

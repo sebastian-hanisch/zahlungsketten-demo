@@ -1,6 +1,6 @@
 """Orakel-Tests des Kerns gegen unabhängige Rechenwege (DEMO-PLAYBOOK §12, ORACLE-PLAYBOOK §2).
 
-Orakel: (1) Aufzählung aller Zustandsmuster (zahlt nichts / zahlt Teil / zahlt voll) mit linearem Gleichungssystem je Muster (kein Iterieren), (2) das LP von Eisenberg und Noe
+Orakel: (1) Aufzählung aller Zustandsmuster (zahlt nichts / zahlt Teil / zahlt voll) mit linearem Gleichungssystem je Muster (kein Iterieren), (2) das LP max Σ p_i
 (scipy, e >= 0), (3) die Handformeln für Ring und vollständiges Netz gegen die Verrechnung auf einem Raster, (4) Iteration von beiden Seiten. Alle < 10 s."""
 
 import itertools
